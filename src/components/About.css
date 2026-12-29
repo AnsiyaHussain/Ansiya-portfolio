@@ -1,0 +1,7 @@
+.ab-label { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #bbb; }
+.ab-big { margin: 14px 0 32px; font: 600 clamp(1.9rem, 4.2vw, 3.3rem)/1.25 "Cormorant Garamond", Georgia, serif; }
+.ab-big > span { display: block; overflow: hidden; padding-bottom: 2px; }
+.ab-big > span > span { display: block; }
+.ab-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.ab-facts div { border-top: 1px solid #666; padding-top: 10px; color: #ccc; font-size: 14px; }
+.ab-facts b { display: block; font: 700 2rem "Cormorant Garamond", Georgia, serif; color: #fff; }

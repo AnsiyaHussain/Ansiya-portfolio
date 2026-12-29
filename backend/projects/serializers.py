@@ -1,0 +1,11 @@
+from rest_framework import serializers
+from .models import Project
+
+class ProjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Project
+        fields = [
+            "id", "title", "slug", "summary", "description",
+            "tech_stack", "github_url", "live_url", "image_url",
+            "featured"
+        ]

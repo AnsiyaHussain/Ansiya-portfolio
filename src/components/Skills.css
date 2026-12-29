@@ -1,0 +1,6 @@
+.sk-row { border-top: 1px solid #2a2a2a; }
+.sk-row button { display: flex; align-items: center; gap: 20px; width: 100%; padding: 16px 0; text-align: left; }
+.sp .sk-row h3 { flex: 1; font-size: 1.7rem; text-transform: capitalize; transition: font-size .3s; }
+.sp .sk-row.on h3 { font-size: 2.4rem; }
+.sk-row ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 20px 36px; }
+.sk-row li { padding: 5px 14px; border: 1px solid #555; border-radius: 30px; font-size: 13px; }

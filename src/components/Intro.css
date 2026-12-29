@@ -1,0 +1,15 @@
+html { scrollbar-gutter: stable; } /* stops the small sideways shift */
+
+.intro { position: fixed; inset: 0; z-index: 50; background: #080808; }
+.intro canvas { display: block; width: 100%; height: 100%; }
+.intro button { position: absolute; right: 24px; bottom: 24px; font-size: 13px; color: #ccc; border-bottom: 1px solid #777; cursor: pointer; }
+
+/* the photo stays in place; only the text waits, then fades in */
+.sp.is-intro .sp-hero,
+.sp.is-intro .sp-nav { visibility: visible; }
+.sp-hero h1, .sp-caption, .sp-nav { transition: opacity 1.6s ease; }
+.sp-caption { transition-delay: .5s; }
+.sp-nav { transition-delay: .8s; }
+.sp.is-intro .sp-hero h1,
+.sp.is-intro .sp-caption,
+.sp.is-intro .sp-nav { opacity: 0; transition: none; }
