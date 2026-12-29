@@ -15,7 +15,7 @@ import { Sparkles } from './components/Sparkles'
 function App() {
   return (
     <ThemeProvider>
-      <Router>
+      <Router basename={import.meta.env.BASE_URL}>
         {/* Procedural Synthesizer audio node handler */}
         <AmbientAudio />
 

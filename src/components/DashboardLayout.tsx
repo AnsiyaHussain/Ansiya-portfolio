@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
 import { 
   Terminal, Search, LayoutDashboard, Code, FolderGit, 
@@ -21,6 +21,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const [visitorCount, setVisitorCount] = useState(0)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
 
   // Real-time ticking clock
   useEffect(() => {
@@ -66,7 +67,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     setActiveTab(tabId)
     // If not on home page, navigate back to home
     if (location.pathname !== '/') {
-      window.location.href = `/?tab=${tabId}`
+      navigate(`/?tab=${tabId}`)
     }
   }
 
