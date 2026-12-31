@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ExternalLink, Star, X } from 'lucide-react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
+import type { MotionValue } from 'framer-motion'
+import { ArrowUpRight, ExternalLink, X } from 'lucide-react'
 import { projectsData } from '../data/projects'
 import type { Project } from '../data/projects'
 import './ProjectCards.css'
-
-const MAX_FEATURED = 3
-const STORAGE_KEY = 'featured-project-ids'
 
 // Screenshots placed in public/projects/
 const images: Record<string, string> = {
@@ -18,46 +23,56 @@ const images: Record<string, string> = {
   'linguaflow': 'projects/linguaflow.png',
 }
 
-const defaultFeaturedIds = () => {
-  const marked = projectsData.filter(p => p.featured).map(p => p.id)
-  const fallback = marked.length > 0 ? marked : projectsData.map(p => p.id)
-  return fallback.slice(0, MAX_FEATURED)
-}
+// Alternating portfolio palette tones for the homepage stacked deck
+const cardTones = ['tone-sand', 'tone-ivory', 'tone-sage', 'tone-charcoal', 'tone-sand'] as const
 
-function loadFeaturedIds(): string[] {
-  const validIds = new Set(projectsData.map(p => p.id))
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return defaultFeaturedIds()
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return defaultFeaturedIds()
-    const cleaned = [...new Set(parsed.filter((id): id is string => typeof id === 'string' && validIds.has(id)))]
-    return cleaned.length > 0 ? cleaned.slice(0, MAX_FEATURED) : defaultFeaturedIds()
-  } catch {
-    return defaultFeaturedIds()
-  }
-}
-
-function Cover({ id, title }: { id: string; title: string }) {
+function Cover({ id, title, onLoad }: { id: string; title: string; onLoad?: () => void }) {
   const [missing, setMissing] = useState(false)
-  if (!images[id] || missing) return <span className="pc-initial">{title[0]}</span>
+  if (!images[id] || missing) {
+    return (
+      <div className="pc-fallback" aria-hidden="true">
+        <span>{title[0]}</span>
+        <small>Source on GitHub</small>
+      </div>
+    )
+  }
   return (
     <img
       src={`${import.meta.env.BASE_URL}${images[id]}`}
       alt={`${title} screenshot`}
       loading="lazy"
+      decoding="async"
+      onLoad={onLoad}
       onError={() => setMissing(true)}
     />
   )
 }
 
+function hasLiveUrl(url?: string): url is string {
+  return Boolean(url && url !== '#')
+}
+
+function useIsDesktopDeck() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)')
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    setIsDesktop(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  return isDesktop
+}
+
 function ProjectModal({
   project,
-  isFeatured,
   onClose,
 }: {
   project: Project | null
-  isFeatured: boolean
   onClose: () => void
 }) {
   const [imgMissing, setImgMissing] = useState(false)
@@ -97,11 +112,11 @@ function ProjectModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="pm-title"
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
-            onClick={e => e.stopPropagation()}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.26, ease: [0.2, 0.7, 0.2, 1] }}
+            onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
@@ -121,20 +136,19 @@ function ProjectModal({
                     onError={() => setImgMissing(true)}
                   />
                 ) : (
-                  <span className="pm-initial">{project.title[0]}</span>
+                  <span className="pm-initial" aria-hidden="true">
+                    {project.title[0]}
+                  </span>
                 )}
               </div>
 
               <div className="pm-content">
                 <div className="pm-meta">
-                  {isFeatured && (
-                    <span className="pm-badge is-featured">
-                      <Star size={12} fill="currentColor" /> Featured
-                    </span>
-                  )}
                   <span className="pm-badge">{project.timeline}</span>
-                  {project.category.map(c => (
-                    <span key={c} className="pm-badge subtle">{c}</span>
+                  {project.category.map((c) => (
+                    <span key={c} className="pm-badge subtle">
+                      {c}
+                    </span>
                   ))}
                 </div>
 
@@ -155,16 +169,16 @@ function ProjectModal({
                 <div className="pm-block">
                   <h4>Key Features</h4>
                   <ul className="pm-list">
-                    {project.features.map(f => (
+                    {project.features.map((f) => (
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
                 </div>
 
                 <div className="pm-block">
-                  <h4>Tech Stack</h4>
+                  <h4>Technologies Used</h4>
                   <div className="pm-tags">
-                    {project.techStack.map(t => (
+                    {project.techStack.map((t) => (
                       <span key={t}>{t}</span>
                     ))}
                   </div>
@@ -190,7 +204,7 @@ function ProjectModal({
                   <div className="pm-block">
                     <h4>Future Improvements</h4>
                     <ul className="pm-list">
-                      {project.futureImprovements.map(item => (
+                      {project.futureImprovements.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -206,9 +220,9 @@ function ProjectModal({
                 target="_blank"
                 rel="noreferrer"
               >
-                View on GitHub <ExternalLink size={14} />
+                GitHub Repository <ExternalLink size={14} />
               </a>
-              {project.liveUrl && project.liveUrl !== '#' && (
+              {hasLiveUrl(project.liveUrl) && (
                 <a
                   className="sp-pill"
                   href={project.liveUrl}
@@ -230,163 +244,358 @@ function ProjectModal({
   )
 }
 
+function CardBody({
+  project,
+  index,
+  maxTags = 4,
+  onSelect,
+  onImageLoad,
+}: {
+  project: Project
+  index: number
+  maxTags?: number
+  onSelect: (project: Project) => void
+  onImageLoad?: () => void
+}) {
+  return (
+    <>
+      <div className="pc-stack-media">
+        <div className="pc-stack-frame">
+          <Cover id={project.id} title={project.title} onLoad={onImageLoad} />
+          <span className="pc-num-pill">0{index + 1}</span>
+        </div>
+      </div>
+
+      <div className="pc-stack-info">
+        <div className="pc-stack-meta">
+          <span className="pc-cat">
+            0{index + 1} · {project.category[0]}
+          </span>
+          <span className="pc-time">{project.timeline}</span>
+        </div>
+
+        <h3>{project.title}</h3>
+        <p className="pc-stack-desc">{project.shortDescription}</p>
+
+        <div className="pc-tags" aria-label={`Technologies used in ${project.title}`}>
+          {project.techStack.slice(0, maxTags).map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+          {project.techStack.length > maxTags && (
+            <span className="pc-tag-more">+{project.techStack.length - maxTags}</span>
+          )}
+        </div>
+
+        <div className="pc-stack-actions">
+          <button
+            type="button"
+            className="pc-view-btn"
+            onClick={() => onSelect(project)}
+          >
+            View Project <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
+          <div className="pc-links-inline">
+            {hasLiveUrl(project.liveUrl) && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.title} live demo`}
+              >
+                Live <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} GitHub repository`}
+            >
+              GitHub <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** Tablet & desktop (>= 768px): staggered sticky overlapping deck */
+function DesktopStackedCard({
+  project,
+  index,
+  total,
+  progress,
+  onSelect,
+  onImageLoad,
+}: {
+  project: Project
+  index: number
+  total: number
+  progress: MotionValue<number>
+  onSelect: (project: Project) => void
+  onImageLoad: () => void
+}) {
+  const tone = cardTones[index % cardTones.length]
+  const isReversed = index % 2 === 1
+  const staggerClass = isReversed ? 'is-stagger-right' : 'is-stagger-left'
+  const targetScale = 1 - (total - 1 - index) * 0.025
+  const rangeStart = index / total
+  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale])
+
+  const slotStyle = {
+    top: `${92 + index * 14}px`,
+    zIndex: index + 1,
+  } as CSSProperties
+
+  return (
+    <div id={project.id} className={`pc-slot is-sticky ${staggerClass}`} style={slotStyle}>
+      <motion.article
+        className={`pc-stack-card ${tone} ${isReversed ? 'is-reversed' : ''}`}
+        style={{ scale, transformOrigin: 'top center' }}
+      >
+        <CardBody
+          project={project}
+          index={index}
+          onSelect={onSelect}
+          onImageLoad={onImageLoad}
+        />
+      </motion.article>
+    </div>
+  )
+}
+
+/**
+ * Mobile (< 768px): scroll-linked fade, rise, and subtle scale per card.
+ * Opacity starts at 0.72 (never 0) and is driven purely by scroll position,
+ * so cards never stay invisible after fast touch scrolling or back-navigation.
+ */
+function MobileScrollCard({
+  project,
+  index,
+  reducedMotion,
+  onSelect,
+  onImageLoad,
+}: {
+  project: Project
+  index: number
+  reducedMotion: boolean
+  onSelect: (project: Project) => void
+  onImageLoad: () => void
+}) {
+  const slotRef = useRef<HTMLDivElement>(null)
+  const tone = cardTones[index % cardTones.length]
+  const { scrollYProgress } = useScroll({
+    target: slotRef,
+    offset: ['start end', 'start 0.8'],
+  })
+
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.78, 1], { clamp: true })
+  const y = useTransform(scrollYProgress, [0, 1], [16, 0], { clamp: true })
+  const scale = useTransform(scrollYProgress, [0, 1], [0.97, 1], { clamp: true })
+
+  return (
+    <div ref={slotRef} id={project.id} className="pc-slot is-mobile">
+      <motion.article
+        className={`pc-stack-card is-mobile-card ${tone}`}
+        style={reducedMotion ? undefined : { opacity, y, scale, transformOrigin: 'center top' }}
+      >
+        <CardBody
+          project={project}
+          index={index}
+          maxTags={3}
+          onSelect={onSelect}
+          onImageLoad={onImageLoad}
+        />
+      </motion.article>
+    </div>
+  )
+}
+
+/** Compact 2-column gallery card for the dedicated /projects page */
+function GalleryProjectCard({
+  project,
+  index,
+  onSelect,
+}: {
+  project: Project
+  index: number
+  onSelect: (project: Project) => void
+}) {
+  return (
+    <motion.article
+      id={project.id}
+      className="pg-card"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.42, delay: (index % 2) * 0.06, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      <div className="pg-media">
+        <Cover id={project.id} title={project.title} />
+        <span className="pc-num-pill">0{index + 1}</span>
+      </div>
+
+      <div className="pg-body">
+        <div className="pc-stack-meta">
+          <span className="pc-cat">{project.category.slice(0, 2).join(' · ')}</span>
+          <span className="pc-time">{project.timeline}</span>
+        </div>
+
+        <h3>{project.title}</h3>
+        <p className="pg-desc">{project.shortDescription}</p>
+
+        <div className="pc-tags" aria-label={`Technologies used in ${project.title}`}>
+          {project.techStack.slice(0, 5).map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+          {project.techStack.length > 5 && (
+            <span className="pc-tag-more">+{project.techStack.length - 5}</span>
+          )}
+        </div>
+
+        <div className="pc-stack-actions">
+          <button
+            type="button"
+            className="pc-view-btn"
+            onClick={() => onSelect(project)}
+          >
+            View Project <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
+          <div className="pc-links-inline">
+            {hasLiveUrl(project.liveUrl) && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.title} live demo`}
+              >
+                Live <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} GitHub repository`}
+            >
+              GitHub <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
+/** Tablet & desktop (>= 768px): owns its own useScroll ref so target never goes stale across resizes */
+function DesktopStackedDeck({
+  onSelect,
+  onImageLoad,
+}: {
+  onSelect: (project: Project) => void
+  onImageLoad: () => void
+}) {
+  const deckRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: deckRef,
+    offset: ['start start', 'end end'],
+  })
+
+  return (
+    <div ref={deckRef} className="pc-deck is-stacked">
+      {projectsData.map((project, index) => (
+        <DesktopStackedCard
+          key={project.id}
+          project={project}
+          index={index}
+          total={projectsData.length}
+          progress={scrollYProgress}
+          onSelect={onSelect}
+          onImageLoad={onImageLoad}
+        />
+      ))}
+    </div>
+  )
+}
+
 export function ProjectCards({ full = false }: { full?: boolean }) {
-  const [featuredIds, setFeaturedIds] = useState<string[]>(loadFeaturedIds)
   const [selected, setSelected] = useState<Project | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const isDesktop = useIsDesktopDeck()
+  const prefersReduced = Boolean(useReducedMotion())
+  const useStack = !full && isDesktop && !prefersReduced
 
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setFeaturedIds(loadFeaturedIds())
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
-
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(null), 2800)
-    return () => window.clearTimeout(timer)
-  }, [notice])
-
-  const toggleFeatured = (id: string) => {
-    setFeaturedIds(prev => {
-      let next: string[]
-      if (prev.includes(id)) {
-        next = prev.filter(item => item !== id)
-        setNotice(null)
-      } else if (prev.length >= MAX_FEATURED) {
-        setNotice(`Max ${MAX_FEATURED} featured projects — unstar one first.`)
-        return prev
-      } else {
-        next = [...prev, id]
-        setNotice(null)
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // storage unavailable
-      }
-      return next
+  // Recalculate scroll-linked measurements after images load or layout switches
+  const refreshScroll = () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'))
     })
   }
 
-  const featuredSet = new Set(featuredIds)
-  const visibleProjects = full
-    ? projectsData
-    : projectsData.filter(p => featuredSet.has(p.id)).slice(0, MAX_FEATURED)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [useStack, full])
+
+  if (full) {
+    return (
+      <>
+        <div className="pg-grid">
+          {projectsData.map((project, index) => (
+            <GalleryProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              onSelect={setSelected}
+            />
+          ))}
+        </div>
+        <ProjectModal project={selected} onClose={() => setSelected(null)} />
+      </>
+    )
+  }
 
   return (
     <>
-      {!full ? (
-        <div className="pc-head">
+      <div className="pc-head">
+        <div>
+          <p className="sp-eyebrow">Selected Work</p>
           <h2>Projects</h2>
-          <Link className="sp-pill" to="/projects">
-            Show more →
-          </Link>
+          <p className="pc-sub">
+            A curated deck of full-stack applications across AI document search, e-commerce, operations, and web tooling.
+          </p>
         </div>
+        <Link className="sp-pill" to="/projects">
+          View All Projects →
+        </Link>
+      </div>
+
+      {useStack ? (
+        <DesktopStackedDeck onSelect={setSelected} onImageLoad={refreshScroll} />
       ) : (
-        <div className="pc-toolbar">
-          <div className="pc-featured-info">
-            <span className="pc-featured-count">
-              <Star size={14} fill="currentColor" />
-              {featuredIds.length} / {MAX_FEATURED} featured on home
-            </span>
-            <p className="pc-hint">
-              Star up to {MAX_FEATURED} projects to display in the front Projects row.
-            </p>
-          </div>
-          {notice && (
-            <span className="pc-notice" role="status">
-              {notice}
-            </span>
-          )}
+        <div className="pc-deck is-flow">
+          {projectsData.map((project, index) => (
+            <MobileScrollCard
+              key={project.id}
+              project={project}
+              index={index}
+              reducedMotion={prefersReduced}
+              onSelect={setSelected}
+              onImageLoad={refreshScroll}
+            />
+          ))}
         </div>
       )}
 
-      <div className={`pc-grid ${full ? 'full' : ''}`}>
-        {visibleProjects.map((p, i) => {
-          const isFeatured = featuredSet.has(p.id)
-          const index = projectsData.findIndex(item => item.id === p.id)
-          const visibleTags = p.techStack.slice(0, 4)
-          const extraTags = p.techStack.length - visibleTags.length
-
-          return (
-            <motion.article
-              key={p.id}
-              id={p.id}
-              className="pc-item"
-              initial="from"
-              whileInView="to"
-              viewport={{ once: true, amount: 0.15 }}
-            >
-              <motion.div
-                className={`pc-card ${full && isFeatured ? 'is-featured' : ''}`}
-                variants={{ from: { y: 50, rotateX: 10 }, to: { y: 0, rotateX: 0 } }}
-                transition={{ duration: 0.75, delay: (i % 3) * 0.12, ease: [0.2, 0.7, 0.2, 1] }}
-              >
-                <div className="pc-cover">
-                  <Cover id={p.id} title={p.title} />
-                  <b>0{index + 1}</b>
-                  {full && (
-                    <button
-                      type="button"
-                      className={`pc-star ${isFeatured ? 'is-active' : ''}`}
-                      onClick={() => toggleFeatured(p.id)}
-                      aria-pressed={isFeatured}
-                      aria-label={
-                        isFeatured
-                          ? `Remove ${p.title} from featured home projects`
-                          : `Star ${p.title} to feature on home`
-                      }
-                      title={isFeatured ? 'Featured on home (click to unstar)' : 'Star to show on home'}
-                    >
-                      <Star size={15} fill={isFeatured ? 'currentColor' : 'none'} />
-                    </button>
-                  )}
-                </div>
-
-                <div className="pc-body">
-                  <h3>{p.title}</h3>
-                  <p className="pc-desc">{p.shortDescription}</p>
-                  <div className="pc-tags">
-                    {visibleTags.map(t => (
-                      <span key={t}>{t}</span>
-                    ))}
-                    {extraTags > 0 && <span className="pc-tag-more">+{extraTags}</span>}
-                  </div>
-                  <div className="pc-actions">
-                    <button
-                      type="button"
-                      className="pc-link"
-                      onClick={() => setSelected(p)}
-                    >
-                      View details <i>→</i>
-                    </button>
-                    {full && (
-                      <a
-                        className="pc-github"
-                        href={p.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${p.title} GitHub repository`}
-                      >
-                        GitHub ↗
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            </motion.article>
-          )
-        })}
+      <div className="pc-bottom-cta">
+        <Link className="sp-pill sp-pill-primary" to="/projects">
+          Browse All {projectsData.length} Projects in Gallery →
+        </Link>
       </div>
 
-      <ProjectModal
-        project={selected}
-        isFeatured={selected ? featuredSet.has(selected.id) : false}
-        onClose={() => setSelected(null)}
-      />
+      <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </>
   )
 }

@@ -18,8 +18,6 @@ export interface Project {
     | 'JavaScript'
     | 'REST API'
   )[]
-  /** Mark up to 3 projects as default featured cards on the home page. */
-  featured?: boolean
   githubUrl: string
   liveUrl: string
   timeline: string
@@ -72,7 +70,6 @@ export const projectsData: Project[] = [
       'Django',
       'REST API'
     ],
-    featured: true,
     githubUrl: 'https://github.com/AnsiyaHussain/Documind-AI',
     liveUrl: '#',
     timeline: '2026 - Present',
@@ -131,7 +128,6 @@ export const projectsData: Project[] = [
       'Python',
       'Django'
     ],
-    featured: true,
     githubUrl: 'https://github.com/AnsiyaHussain/Cicada-Rise',
     liveUrl: '#',
     timeline: '2026 - Present',
@@ -186,7 +182,6 @@ export const projectsData: Project[] = [
       'Python',
       'Django'
     ],
-    featured: true,
     githubUrl: 'https://github.com/AnsiyaHussain/hotel-management',
     liveUrl: '#',
     timeline: 'Jan 2026 - Present',

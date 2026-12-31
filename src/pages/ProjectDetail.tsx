@@ -34,7 +34,7 @@ export const ProjectDetail: React.FC = () => {
       {/* Back button header */}
       <div className="flex justify-between items-center border-b border-zinc-900 pb-4">
         <Link
-          to="/?tab=projects"
+          to="/#projects"
           className="flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -64,17 +64,21 @@ export const ProjectDetail: React.FC = () => {
           </div>
           <div className="glass-panel p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/20">
             <span className="text-[8px] font-mono text-zinc-550 block">CODE REPOSITORY</span>
-            <a href={project.githubUrl} className="text-xs font-bold text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 mt-0.5">
+            <a href={project.githubUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-400 hover:text-purple-300 font-mono flex items-center gap-1 mt-0.5">
               <span>GitHub Core</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
           <div className="glass-panel p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/20">
             <span className="text-[8px] font-mono text-zinc-550 block">LIVE ENVIRONMENT</span>
-            <a href={project.liveUrl} className="text-xs font-bold text-cyan-400 hover:text-cyan-300 font-mono flex items-center gap-1 mt-0.5">
-              <span>Production Live</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
+            {project.liveUrl && project.liveUrl !== '#' ? (
+              <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-cyan-400 hover:text-cyan-300 font-mono flex items-center gap-1 mt-0.5">
+                <span>Production Live</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ) : (
+              <span className="text-xs font-mono text-zinc-500 mt-0.5 block">Not deployed yet</span>
+            )}
           </div>
         </div>
       </div>

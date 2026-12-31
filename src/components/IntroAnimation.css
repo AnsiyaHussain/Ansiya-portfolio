@@ -1,0 +1,346 @@
+/* Flash-free intro gating (applied synchronously in index.html before React mounts) */
+html.is-intro-active,
+html.is-intro-active body {
+  overflow: hidden !important;
+  background-color: #1C1816 !important;
+}
+
+html.is-intro-active .sp {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Hide cursor sparkles canvas while intro runs */
+html.is-intro-active canvas[aria-hidden="true"] {
+  opacity: 0 !important;
+}
+
+.ia-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ia-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #1C1816;
+  pointer-events: auto;
+}
+
+/* Expanding dark editor surface behind the real homepage reveal */
+.ia-editor-surface {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 905;
+  transform: translate(-50%, -50%);
+  width: 73vw;
+  height: 75vh;
+  background: #2A2522;
+  border: 1px solid #5A4A3E;
+  border-radius: 14px;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(236, 218, 196, 0.04) inset;
+  pointer-events: none;
+  will-change: width, height, border-radius, background-color, opacity, transform;
+}
+
+/* Editor header, syntax code, and progress bar above the reveal */
+.ia-editor-chrome {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 920;
+  transform: translate(-50%, -50%);
+  width: 73vw;
+  height: 75vh;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  will-change: width, height, opacity, filter, transform;
+}
+
+.ia-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(90, 74, 62, 0.65);
+  background: rgba(28, 24, 22, 0.32);
+  flex-shrink: 0;
+}
+
+.ia-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ia-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: block;
+}
+
+.ia-dot-1 { background: #A74E36; }
+.ia-dot-2 { background: #C19A73; }
+.ia-dot-3 { background: #E9DAC9; }
+
+.ia-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #96887C;
+}
+
+.ia-header-spacer {
+  width: 49px;
+}
+
+.ia-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4.5vw, 56px) clamp(18px, 5vw, 60px);
+  overflow: hidden;
+}
+
+.ia-code {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: clamp(13px, 1.45vw, 19px);
+  line-height: 1.65;
+  white-space: pre;
+  color: #F5F1EA;
+}
+
+.ia-line {
+  display: flex;
+  align-items: center;
+  min-height: 1.65em;
+}
+
+.ia-lineno {
+  width: 2.2em;
+  padding-right: 1em;
+  text-align: right;
+  font-size: 0.85em;
+  color: #96887C;
+  opacity: 0.65;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ia-line-content {
+  display: inline;
+  white-space: pre;
+}
+
+/* Terminal command visually distinct from Python class */
+.ia-terminal-line {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(28, 24, 22, 0.55);
+  border: 1px solid rgba(90, 74, 62, 0.55);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ia-terminal-line .ia-lineno {
+  width: auto;
+  padding-right: 0.7em;
+  color: #D67054;
+  opacity: 1;
+}
+
+/* Exact syntax highlighting colors */
+.ia-tok-keyword   { color: #D67054; font-weight: 600; }
+.ia-tok-className { color: #ECDAC4; font-weight: 600; }
+.ia-tok-string    { color: #D6AA7D; }
+.ia-tok-plain     { color: #F5F1EA; }
+.ia-tok-muted     { color: #96887C; }
+.ia-tok-cmd       { color: #F5F1EA; font-weight: 500; }
+
+/* Blinking typing cursor */
+.ia-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.18em;
+  background: #D6AA7D;
+  animation: ia-blink 0.9s steps(2, start) infinite;
+}
+
+.ia-cursor.is-stopped {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes ia-blink {
+  0%, 48% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Stage 3 — Progress bar */
+.ia-progress {
+  margin-top: clamp(24px, 3.8vh, 42px);
+  max-width: 440px;
+  width: 100%;
+}
+
+.ia-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.ia-progress-text {
+  font-size: clamp(11.5px, 1.05vw, 13.5px);
+  letter-spacing: 0.04em;
+  color: #96887C;
+  transition: color 0.25s ease;
+}
+
+.ia-progress-text.is-ready {
+  color: #ECDAC4;
+  font-weight: 600;
+}
+
+.ia-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #3D332D;
+  overflow: hidden;
+}
+
+.ia-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #D6AA7D;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* Skip button */
+.ia-skip {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 930;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid #5A4A3E;
+  background: rgba(42, 37, 34, 0.88);
+  color: #ECDAC4;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ia-skip:hover,
+.ia-skip:focus-visible {
+  background: #A74E36;
+  border-color: #A74E36;
+  color: #F5F1EA;
+  outline: 2px solid #D6AA7D;
+  outline-offset: 2px;
+}
+
+/* Mobile responsiveness (320px - 767px) */
+@media (max-width: 767px) {
+  .ia-editor-surface,
+  .ia-editor-chrome {
+    width: 92vw;
+    height: min(64svh, 460px);
+    border-radius: 12px;
+  }
+
+  .ia-header {
+    padding: 12px 14px;
+  }
+
+  .ia-dot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .ia-title {
+    font-size: 11px;
+  }
+
+  .ia-header-spacer {
+    width: 39px;
+  }
+
+  .ia-body {
+    padding: 20px 14px;
+  }
+
+  .ia-code {
+    gap: 8px;
+    font-size: clamp(9.5px, 2.95vw, 13px);
+    line-height: 1.6;
+  }
+
+  .ia-lineno {
+    display: none;
+  }
+
+  .ia-terminal-line {
+    padding: 9px 11px;
+    margin-top: 8px;
+  }
+
+  .ia-terminal-line .ia-lineno {
+    display: inline;
+    padding-right: 0.45em;
+  }
+
+  .ia-progress {
+    margin-top: 22px;
+  }
+
+  .ia-progress-text {
+    font-size: 11.5px;
+  }
+
+  .ia-skip {
+    right: 16px;
+    bottom: 16px;
+    padding: 6px 14px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ia-body {
+    padding: 18px 11px;
+  }
+
+  .ia-code {
+    font-size: 9.2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-cursor {
+    animation: none !important;
+  }
+}

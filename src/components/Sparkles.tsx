@@ -22,8 +22,8 @@ export function Sparkles() {
         d.x += d.vx
         d.y += d.vy
         d.life -= 0.02
-        ctx.globalAlpha = Math.max(0, d.life) * (0.5 + Math.random() * 0.5) // twinkle
-        ctx.fillStyle = '#fff'
+        ctx.globalAlpha = Math.max(0, d.life) * (0.4 + Math.random() * 0.4) // subtle twinkle
+        ctx.fillStyle = d.size > 1.25 ? '#A64F36' : '#C29B70'
         ctx.beginPath()
         ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2)
         ctx.fill()

@@ -41,7 +41,7 @@ export const CommandPalette: React.FC = () => {
     { id: 'action-theme', title: `Switch Theme to ${theme === 'dark' ? 'Light' : 'Dark'}`, subtitle: 'Toggle dark & light presets', category: 'Settings', icon: theme === 'dark' ? Sun : Moon, action: () => toggleTheme() },
     { id: 'action-audio', title: `Toggle Ambient Music: ${audioEnabled ? 'OFF' : 'ON'}`, subtitle: 'Procedural audio pads', category: 'Settings', icon: audioEnabled ? VolumeX : Volume2, action: () => toggleAudio() },
     { id: 'action-terminal', title: 'Open Developer Terminal', subtitle: 'Execute system CLI console', category: 'Shell', icon: TermIcon, action: () => setTerminalOpen(true) },
-    { id: 'action-resume', title: 'Download Resume (PDF)', subtitle: 'Acquire credentials dossier', category: 'Dossier', icon: FileText, action: () => window.open('#', '_blank') },
+    { id: 'action-resume', title: 'Download Resume (PDF)', subtitle: 'Acquire credentials dossier', category: 'Dossier', icon: FileText, action: () => window.open(`${import.meta.env.BASE_URL}Ansiya_K_H_CV.pdf`, '_blank', 'noopener,noreferrer') },
     { id: 'action-email', title: 'Copy Email to Clipboard', subtitle: 'ansiyahussain.dev@gmail.com', category: 'Dossier', icon: Mail, action: () => { navigator.clipboard.writeText('ansiyahussain.dev@gmail.com'); alert('Email copied to clipboard!'); } },
   ]
 

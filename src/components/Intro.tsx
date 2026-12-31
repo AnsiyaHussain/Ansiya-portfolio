@@ -30,15 +30,20 @@ export function Intro({ onDone }: { onDone: () => void }) {
       const step = W < 760 ? 5 : 6
 
       const size = Math.min(W * 0.16, 130)
+      const isDark = document.documentElement.classList.contains('dark')
+      const bgHex = isDark ? '#292522' : '#F6F1E9'
+      const textHex = isDark ? '#F6F1E9' : '#292522'
+      const startRgb = isDark ? [246, 241, 233] : [41, 37, 34]
+
       const writeName = (g: CanvasRenderingContext2D) => {
-        g.fillStyle = '#f2f2f2'
+        g.fillStyle = textHex
         g.textAlign = 'center'
         g.textBaseline = 'middle'
         g.font = `700 ${size}px "Cormorant Garamond", serif`
         g.fillText('A N S I Y A', W / 2, H / 2)
         const line = g.createLinearGradient(W * 0.25, 0, W * 0.75, 0)
         line.addColorStop(0, 'transparent')
-        line.addColorStop(0.5, '#fff')
+        line.addColorStop(0.5, '#C29B70')
         line.addColorStop(1, 'transparent')
         g.fillStyle = line
         g.fillRect(W * 0.25, H / 2 + size * 0.6, W * 0.5, 1)
@@ -79,7 +84,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       const draw = (now: number) => {
         start ||= now
         const t = now - start
-        ctx.fillStyle = '#080808'
+        ctx.fillStyle = bgHex
         ctx.fillRect(0, 0, W, H)
 
         // 1. name fades in, then fades gently into the dots
@@ -93,11 +98,15 @@ export function Intro({ onDone }: { onDone: () => void }) {
         if (t >= DOTS) {
           ctx.globalAlpha = clamp((t - DOTS) / 350)
           groups.forEach((group, shade) => {
-            const v = Math.round(242 + (shade * 16 + 8 - 242) * ease(clamp((t - DOTS - 300) / 2100)))
-            ctx.fillStyle = `rgb(${v},${v},${v})`
-            for (const p of group) {
-              const e = ease(clamp((t - DOTS - p.delay) / 2100))
-              ctx.fillRect(p.sx + (p.tx - p.sx) * e, p.sy + (p.ty - p.sy) * e, step * 0.6, step * 0.6)
+            const p = ease(clamp((t - DOTS - 300) / 2100))
+            const target = shade * 16 + 8
+            const rCol = Math.round(startRgb[0] + (target - startRgb[0]) * p)
+            const gCol = Math.round(startRgb[1] + (target - startRgb[1]) * p)
+            const bCol = Math.round(startRgb[2] + (target - startRgb[2]) * p)
+            ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`
+            for (const pt of group) {
+              const e = ease(clamp((t - DOTS - pt.delay) / 2100))
+              ctx.fillRect(pt.sx + (pt.tx - pt.sx) * e, pt.sy + (pt.ty - pt.sy) * e, step * 0.6, step * 0.6)
             }
           })
         }

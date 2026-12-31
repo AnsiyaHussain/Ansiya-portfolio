@@ -26,15 +26,23 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  background: var(--bg, #F6F1E9);
+  color: var(--ink, #292522);
+  overflow-x: clip;
   scrollbar-gutter: stable;
   scroll-behavior: auto; /* Managed by Lenis */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html.dark, html.dark body {
+  background: #292522;
+  color: #F6F1E9;
 }
 
 /* Custom Selection */
 ::selection {
-  background: rgba(168, 85, 247, 0.3);
-  color: #ffffff;
+  background: rgba(166, 79, 54, 0.28);
+  color: inherit;
 }
 
 /* Glassmorphism Utilities */
@@ -83,24 +91,24 @@ html, body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #050508;
+  background: #F6F1E9;
 }
 
-.light ::-webkit-scrollbar-track {
-  background: #fafafa;
+html.dark ::-webkit-scrollbar-track {
+  background: #292522;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: #C29B70;
   border-radius: 4px;
 }
 
-.light ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+html.dark ::-webkit-scrollbar-thumb {
+  background: #8D7051;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(168, 85, 247, 0.5);
+  background: #A64F36;
 }
 
 /* Hide scrollbar for elements while maintaining functionality */

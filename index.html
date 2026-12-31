@@ -4,7 +4,51 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ansiya-portfolio</title>
+    <meta name="description" content="Ansiya K H — Python & Django Full Stack Developer building practical web applications, REST APIs, and React interfaces. Based in Kerala, India; open to UAE and freelance opportunities." />
+    <title>Ansiya K H — Python Full Stack Developer</title>
+    <style>
+      html.is-intro-active,
+      html.is-intro-active body {
+        background-color: #1C1816 !important;
+        overflow: hidden !important;
+      }
+      html.is-intro-active #root .sp {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+
+          var path = window.location.pathname.replace(/\/+$/, '');
+          var isHome = path === '' || path === '/Ansiya-portfolio';
+          var played = false;
+          try {
+            played = sessionStorage.getItem('ansiya-portfolio-intro-played') === '1';
+          } catch (e) {}
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var hasParams = Boolean(window.location.hash || window.location.search);
+
+          if (isHome && !played && !reduced && !hasParams) {
+            root.classList.add('is-intro-active');
+            root.style.backgroundColor = '#1C1816';
+          } else {
+            root.style.backgroundColor = theme === 'dark' ? '#292522' : '#F6F1E9';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
