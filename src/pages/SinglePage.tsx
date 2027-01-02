@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Briefcase, GraduationCap, Layers, Menu, Sparkles as SparkleIcon, X } from 'lucide-react'
+import { Briefcase, Menu, Sparkles as SparkleIcon, X } from 'lucide-react'
 import { FaEnvelope, FaFileArrowDown, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6'
 import { useTheme } from '../context/ThemeContext'
 import { About } from '../components/About'
 import { Skills } from '../components/Skills'
-import { CurrentlyLearning } from '../components/CurrentlyLearning'
 import { ProjectCards } from '../components/ProjectCards'
 import { IntroAnimation, shouldPlayIntro } from '../components/IntroAnimation'
+import { FloatingCode } from '../components/FloatingCode'
+import { PortraitAudio } from '../components/PortraitAudio'
 import { ThemeToggle } from '../components/ThemeToggle'
 import portrait from '../assets/portrait.webp'
 import './SinglePage.css'
@@ -230,10 +231,18 @@ export const SinglePage: React.FC = () => {
       </header>
 
       <main>
-        <section id="home" className="sp-hero" aria-label="Introduction">
-          <h1>PORTFOLIO</h1>
+        <section
+          id="home"
+          className={`sp-hero ${!intro ? 'sp-hero-ready' : ''}`}
+          aria-label="Introduction"
+        >
+          <FloatingCode active={!intro} />
+          <h1>
+            <span className="sp-hero-sweep">PORTFOLIO</span>
+          </h1>
           <div className="sp-portrait">
-            <img src={portrait} width={1219} height={1290} alt="Portrait of Ansiya K H" />
+            <img src={portrait} width={1212} height={1298} alt="Portrait of Ansiya K H" />
+            <PortraitAudio />
           </div>
           <div className="sp-caption">
             <p className="sp-role">Python Full Stack Developer</p>
@@ -262,49 +271,56 @@ export const SinglePage: React.FC = () => {
 
         <About />
         <Skills />
-        <CurrentlyLearning />
 
         <motion.section
           id="experience"
           className="sp-section"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
         >
           <div className="sp-section-head">
             <p className="sp-eyebrow">Career Path</p>
             <h2>Experience</h2>
           </div>
 
-          <div className="sp-timeline">
+          <div className="sp-exp-list">
             {experienceItems.map((item, i) => (
               <motion.article
                 key={`${item.company}-${item.date}`}
-                className="sp-timeline-item"
-                initial={{ opacity: 0, y: 18 }}
+                className="sp-exp-item"
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: i * 0.08 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.45, delay: i * 0.06, ease: [0.2, 0.7, 0.2, 1] }}
               >
-                <span className="sp-timeline-marker" aria-hidden="true" />
-                <div className="sp-timeline-card">
-                  <div className="sp-timeline-top">
-                    <div>
-                      <h3>{item.role}</h3>
-                      <p className="sp-company">
-                        {item.company} <span>· {item.location}</span>
-                      </p>
-                    </div>
-                    <span className="sp-date">{item.date}</span>
+                <div className="sp-exp-head">
+                  <div className="sp-exp-role-group">
+                    <h3>{item.role}</h3>
+                    <p className="sp-exp-company">
+                      {item.company}
+                      <span className="sp-exp-sep" aria-hidden="true">·</span>
+                      <span className="sp-exp-location">{item.location}</span>
+                    </p>
                   </div>
-                  <p className="sp-timeline-desc">{item.description}</p>
-                  <div className="sp-mini-tags">
-                    {item.techs.map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
-                  </div>
+                  <p className="sp-exp-date">{item.date}</p>
                 </div>
+
+                <p className="sp-exp-desc">{item.description}</p>
+
+                <p className="sp-exp-tech" aria-label={`Technologies used at ${item.company}`}>
+                  {item.techs.map((tech, idx) => (
+                    <React.Fragment key={tech}>
+                      {idx > 0 && (
+                        <span className="sp-exp-dot" aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                      <span>{tech}</span>
+                    </React.Fragment>
+                  ))}
+                </p>
               </motion.article>
             ))}
           </div>
@@ -317,85 +333,59 @@ export const SinglePage: React.FC = () => {
         <motion.section
           id="education"
           className="sp-section"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
         >
-          <div className="sp-section-head">
-            <p className="sp-eyebrow">Academic &amp; Professional Foundation</p>
-            <h2>Education &amp; Training</h2>
+          <div className="sp-section-head sp-edu-head">
+            <p className="sp-eyebrow sp-edu-eyebrow">Academic Background</p>
+            <h2>Education</h2>
           </div>
 
           <div className="sp-edu-timeline">
             <motion.article
-              className="sp-edu-item is-academic"
-              initial={{ opacity: 0, y: 18 }}
+              className="sp-edu-entry"
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
             >
-              <span className="sp-edu-dot is-academic" aria-hidden="true" />
-              <div className="sp-edu-card is-academic">
-                <div className="sp-edu-icon is-academic" aria-hidden="true">
-                  <GraduationCap size={22} />
-                </div>
-                <div className="sp-edu-body">
-                  <div className="sp-edu-meta">
-                    <span className="sp-edu-type is-academic">Academic Education</span>
-                    <span className="sp-date">2023</span>
+              <span className="sp-edu-marker is-academic" aria-hidden="true" />
+              <div className="sp-edu-content">
+                <div className="sp-edu-row">
+                  <div className="sp-edu-main">
+                    <span className="sp-edu-label">Academic Education</span>
+                    <h3>B.Voc in Software Development</h3>
+                    <p className="sp-edu-inst">Carmel College, Mala</p>
+                    <p className="sp-edu-sub">University of Calicut</p>
                   </div>
-                  <h3>B.Voc in Software Development</h3>
-                  <dl className="sp-edu-details">
-                    <div>
-                      <dt>Institution</dt>
-                      <dd>Carmel College, Mala</dd>
-                    </div>
-                    <div>
-                      <dt>University</dt>
-                      <dd>University of Calicut</dd>
-                    </div>
-                    <div>
-                      <dt>Completion Year</dt>
-                      <dd>2023</dd>
-                    </div>
-                  </dl>
+                  <p className="sp-edu-date">2023</p>
                 </div>
               </div>
             </motion.article>
 
             <motion.article
-              className="sp-edu-item is-training"
-              initial={{ opacity: 0, y: 18 }}
+              className="sp-edu-entry"
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.45, delay: 0.06, ease: [0.2, 0.7, 0.2, 1] }}
             >
-              <span className="sp-edu-dot is-training" aria-hidden="true" />
-              <div className="sp-edu-card is-training">
-                <div className="sp-edu-icon is-training" aria-hidden="true">
-                  <Layers size={21} />
-                </div>
-                <div className="sp-edu-body">
-                  <div className="sp-edu-meta">
-                    <span className="sp-edu-type is-training">Training / Internship</span>
-                    <span className="sp-date">Completed April 2024</span>
+              <span className="sp-edu-marker is-training" aria-hidden="true" />
+              <div className="sp-edu-content">
+                <div className="sp-edu-row">
+                  <div className="sp-edu-main">
+                    <span className="sp-edu-label is-training">Professional Training</span>
+                    <h3>Full Stack Development — Specialisation in Python &amp; Django</h3>
+                    <p className="sp-edu-inst">Luminar Technolab</p>
+                    <p className="sp-edu-sub">
+                      <span>Training / Internship</span>
+                      <span className="sp-edu-sep" aria-hidden="true">·</span>
+                      <span>Duration: 6 months</span>
+                    </p>
                   </div>
-                  <h3>Full Stack Development — Specialisation in Python &amp; Django</h3>
-                  <dl className="sp-edu-details">
-                    <div>
-                      <dt>Institution</dt>
-                      <dd>Luminar Technolab</dd>
-                    </div>
-                    <div>
-                      <dt>Type</dt>
-                      <dd>Training / Internship</dd>
-                    </div>
-                    <div>
-                      <dt>Duration</dt>
-                      <dd>6 months</dd>
-                    </div>
-                  </dl>
+                  <p className="sp-edu-date">Completed April 2024</p>
                 </div>
               </div>
             </motion.article>

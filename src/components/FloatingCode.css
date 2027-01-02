@@ -1,0 +1,238 @@
+.fc-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  --fc-color: #A64F36;
+  --fc-peak: 0.24;
+  --fc-low: 0.14;
+}
+
+:root.dark .fc-layer {
+  --fc-color: #D79C82;
+  --fc-peak: 0.26;
+  --fc-low: 0.15;
+}
+
+.fc-snippet {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: pre;
+  color: var(--fc-color);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Activate strictly after the intro completes */
+.fc-layer.is-active .fc-snippet {
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Distributed across upper, mid, lower, left & right regions — clear of portrait, face & caption */
+.fc-1 {
+  top: 14%;
+  left: 4%;
+  font-size: clamp(11px, 0.92vw, 13px);
+  --fc-peak: 0.26;
+  --fc-low: 0.15;
+}
+.fc-layer.is-active .fc-1 {
+  animation: fc-drift-a 16s -4s ease-in-out infinite;
+}
+
+.fc-2 {
+  top: 13%;
+  right: 5%;
+  font-size: clamp(11px, 0.95vw, 13.5px);
+  --fc-peak: 0.23;
+  --fc-low: 0.13;
+}
+.fc-layer.is-active .fc-2 {
+  animation: fc-drift-b 19s -9s ease-in-out infinite;
+}
+
+.fc-3 {
+  top: 36%;
+  left: 3.5%;
+  font-size: clamp(10.5px, 0.85vw, 12px);
+  --fc-peak: 0.21;
+  --fc-low: 0.12;
+}
+.fc-layer.is-active .fc-3 {
+  animation: fc-drift-b 18s 0.4s ease-in-out infinite;
+}
+
+.fc-4 {
+  top: 38%;
+  right: 4%;
+  font-size: clamp(10.5px, 0.88vw, 12.5px);
+  --fc-peak: 0.27;
+  --fc-low: 0.15;
+}
+.fc-layer.is-active .fc-4 {
+  animation: fc-drift-a 15s -6s ease-in-out infinite;
+}
+
+.fc-5 {
+  top: 56%;
+  left: 5%;
+  font-size: clamp(10px, 0.82vw, 11.5px);
+  --fc-peak: 0.18;
+  --fc-low: 0.1;
+}
+.fc-layer.is-active .fc-5 {
+  animation: fc-drift-c 21s -2s ease-in-out infinite;
+}
+
+.fc-6 {
+  top: 60%;
+  right: 5%;
+  font-size: clamp(10.5px, 0.88vw, 12.5px);
+  --fc-peak: 0.24;
+  --fc-low: 0.13;
+}
+.fc-layer.is-active .fc-6 {
+  animation: fc-drift-c 17s -11s ease-in-out infinite;
+}
+
+.fc-7 {
+  bottom: 11%;
+  right: 6%;
+  font-size: clamp(10.5px, 0.9vw, 13px);
+  --fc-peak: 0.28;
+  --fc-low: 0.15;
+}
+.fc-layer.is-active .fc-7 {
+  animation: fc-drift-a 14s -3s ease-in-out infinite;
+}
+
+.fc-8 {
+  top: 24%;
+  left: 22%;
+  font-size: clamp(10px, 0.78vw, 11.5px);
+  --fc-peak: 0.17;
+  --fc-low: 0.09;
+}
+.fc-layer.is-active .fc-8 {
+  animation: fc-drift-b 22s -7s ease-in-out infinite;
+}
+
+@keyframes fc-drift-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  18% {
+    opacity: var(--fc-peak);
+  }
+  52% {
+    opacity: var(--fc-low);
+    transform: translate3d(10px, -12px, 0);
+  }
+  82% {
+    opacity: var(--fc-peak);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4px, -34px, 0);
+  }
+}
+
+@keyframes fc-drift-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  20% {
+    opacity: var(--fc-peak);
+  }
+  50% {
+    opacity: var(--fc-low);
+    transform: translate3d(-12px, -10px, 0);
+  }
+  80% {
+    opacity: var(--fc-peak);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6px, -30px, 0);
+  }
+}
+
+@keyframes fc-drift-c {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  16% {
+    opacity: var(--fc-peak);
+  }
+  55% {
+    opacity: var(--fc-low);
+    transform: translate3d(8px, -14px, 0);
+  }
+  84% {
+    opacity: var(--fc-peak);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, -32px, 0);
+  }
+}
+
+/* Mobile (< 768px): show only 4 smaller edge-hugging snippets */
+@media (max-width: 767px) {
+  .fc-desktop-only {
+    display: none;
+  }
+
+  .fc-1 {
+    top: 13%;
+    left: 4%;
+    font-size: 9px;
+    --fc-peak: 0.2;
+    --fc-low: 0.1;
+  }
+
+  .fc-2 {
+    top: 34%;
+    left: 3.5%;
+    right: auto;
+    font-size: 8.5px;
+    --fc-peak: 0.18;
+    --fc-low: 0.09;
+  }
+
+  .fc-6 {
+    top: 17%;
+    right: 4%;
+    font-size: 8.5px;
+    text-align: right;
+    --fc-peak: 0.19;
+    --fc-low: 0.1;
+  }
+
+  .fc-7 {
+    bottom: auto;
+    top: 37%;
+    right: 4%;
+    font-size: 9px;
+    text-align: right;
+    --fc-peak: 0.2;
+    --fc-low: 0.1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-layer {
+    display: none !important;
+  }
+}

@@ -1,0 +1,222 @@
+.pa-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Transparent hit area so clicking the portrait itself toggles audio */
+.pa-portrait-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pa-portrait-hit:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+
+/* Subtle pulsing sound rings behind/around the portrait strictly while playing */
+.pa-sound-aura {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 22%;
+  width: 68%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.pa-overlay.is-playing .pa-sound-aura {
+  opacity: 1;
+}
+
+.pa-aura-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(166, 79, 54, 0.36);
+  opacity: 0;
+  transform: scale(0.72);
+}
+
+:root.dark .pa-aura-ring {
+  border-color: rgba(215, 130, 103, 0.42);
+}
+
+.pa-overlay.is-playing .pa-aura-ring-1 {
+  animation: pa-ring-pulse 2.6s ease-out infinite;
+}
+
+.pa-overlay.is-playing .pa-aura-ring-2 {
+  animation: pa-ring-pulse 2.6s ease-out 1.3s infinite;
+}
+
+@keyframes pa-ring-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+/* Small circular play/pause control anchored at bottom-right of portrait */
+.pa-control-wrap {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.pa-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 241, 233, 0.85);
+  background: var(--accent-fill, #A64F36);
+  color: #F6F1E9;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(41, 37, 34, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pa-play-icon {
+  transform: translateX(1px);
+}
+
+.pa-btn:hover,
+.pa-btn:focus-visible {
+  background: var(--accent-hover, #8C3F2A);
+  transform: scale(1.06);
+  box-shadow: 0 10px 24px rgba(41, 37, 34, 0.34);
+}
+
+.pa-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.pa-btn:active {
+  transform: scale(0.95);
+}
+
+/* Subtle 4-bar waveform next to button strictly while playing */
+.pa-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(41, 37, 34, 0.72);
+  border: 1px solid rgba(194, 155, 112, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.pa-eq span {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: #F6F1E9;
+  transform-origin: center;
+  animation: pa-eq-bounce 0.9s ease-in-out infinite;
+}
+
+.pa-eq span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.pa-eq span:nth-child(3) {
+  animation-delay: 0.34s;
+}
+
+.pa-eq span:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+@keyframes pa-eq-bounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(0.92); }
+}
+
+/* Desktop hover tooltip */
+.pa-tooltip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: #292522;
+  color: #F6F1E9;
+  border: 1px solid rgba(194, 155, 112, 0.55);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pa-btn:hover .pa-tooltip,
+.pa-btn:focus-visible .pa-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Mobile placement — stays clear of the bottom-left hero caption/buttons */
+@media (max-width: 760px) {
+  .pa-control-wrap {
+    right: 14px;
+    bottom: 146px;
+  }
+
+  .pa-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pa-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-aura-ring,
+  .pa-eq span {
+    animation: none !important;
+  }
+  .pa-overlay.is-playing .pa-aura-ring-1 {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  .pa-eq span {
+    transform: scaleY(0.55);
+  }
+}

@@ -366,39 +366,43 @@ function DesktopStackedCard({
 }
 
 /**
- * Mobile (< 768px): scroll-linked fade, rise, and subtle scale per card.
- * Opacity starts at 0.72 (never 0) and is driven purely by scroll position,
- * so cards never stay invisible after fast touch scrolling or back-navigation.
+ * Mobile (< 768px): compact sticky overlapping card-stack experience matching desktop,
+ * tuned for touch devices (tighter top peek offset, subtle scale/depth recession,
+ * always opacity: 1 so no card ever stays hidden, and tactile whileTap feedback).
  */
-function MobileScrollCard({
+function MobileStackedCard({
   project,
   index,
-  reducedMotion,
+  total,
+  progress,
   onSelect,
   onImageLoad,
 }: {
   project: Project
   index: number
-  reducedMotion: boolean
+  total: number
+  progress: MotionValue<number>
   onSelect: (project: Project) => void
   onImageLoad: () => void
 }) {
-  const slotRef = useRef<HTMLDivElement>(null)
   const tone = cardTones[index % cardTones.length]
-  const { scrollYProgress } = useScroll({
-    target: slotRef,
-    offset: ['start end', 'start 0.8'],
-  })
+  const targetScale = 1 - (total - 1 - index) * 0.032
+  const rangeStart = index / total
+  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale], { clamp: true })
+  const y = useTransform(progress, [rangeStart, 1], [0, -(total - 1 - index) * 2], { clamp: true })
 
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.78, 1], { clamp: true })
-  const y = useTransform(scrollYProgress, [0, 1], [16, 0], { clamp: true })
-  const scale = useTransform(scrollYProgress, [0, 1], [0.97, 1], { clamp: true })
+  const slotStyle = {
+    top: `${74 + index * 10}px`,
+    zIndex: index + 1,
+  } as CSSProperties
 
   return (
-    <div ref={slotRef} id={project.id} className="pc-slot is-mobile">
+    <div id={project.id} className="pc-slot is-mobile is-mobile-sticky" style={slotStyle}>
       <motion.article
         className={`pc-stack-card is-mobile-card ${tone}`}
-        style={reducedMotion ? undefined : { opacity, y, scale, transformOrigin: 'center top' }}
+        style={{ scale, y, transformOrigin: 'top center' }}
+        whileTap={{ scale: 0.985 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
       >
         <CardBody
           project={project}
@@ -408,6 +412,65 @@ function MobileScrollCard({
           onImageLoad={onImageLoad}
         />
       </motion.article>
+    </div>
+  )
+}
+
+function MobileStackedDeck({
+  onSelect,
+  onImageLoad,
+}: {
+  onSelect: (project: Project) => void
+  onImageLoad: () => void
+}) {
+  const deckRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: deckRef,
+    offset: ['start start', 'end end'],
+  })
+
+  return (
+    <div ref={deckRef} className="pc-deck is-mobile-stacked">
+      {projectsData.map((project, index) => (
+        <MobileStackedCard
+          key={project.id}
+          project={project}
+          index={index}
+          total={projectsData.length}
+          progress={scrollYProgress}
+          onSelect={onSelect}
+          onImageLoad={onImageLoad}
+        />
+      ))}
+    </div>
+  )
+}
+
+function ReducedMotionMobileDeck({
+  onSelect,
+  onImageLoad,
+}: {
+  onSelect: (project: Project) => void
+  onImageLoad: () => void
+}) {
+  return (
+    <div className="pc-deck is-flow">
+      {projectsData.map((project, index) => {
+        const tone = cardTones[index % cardTones.length]
+        return (
+          <div key={project.id} id={project.id} className="pc-slot is-mobile">
+            <article className={`pc-stack-card is-mobile-card ${tone}`}>
+              <CardBody
+                project={project}
+                index={index}
+                maxTags={3}
+                onSelect={onSelect}
+                onImageLoad={onImageLoad}
+              />
+            </article>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -574,19 +637,10 @@ export function ProjectCards({ full = false }: { full?: boolean }) {
 
       {useStack ? (
         <DesktopStackedDeck onSelect={setSelected} onImageLoad={refreshScroll} />
+      ) : prefersReduced ? (
+        <ReducedMotionMobileDeck onSelect={setSelected} onImageLoad={refreshScroll} />
       ) : (
-        <div className="pc-deck is-flow">
-          {projectsData.map((project, index) => (
-            <MobileScrollCard
-              key={project.id}
-              project={project}
-              index={index}
-              reducedMotion={prefersReduced}
-              onSelect={setSelected}
-              onImageLoad={refreshScroll}
-            />
-          ))}
-        </div>
+        <MobileStackedDeck onSelect={setSelected} onImageLoad={refreshScroll} />
       )}
 
       <div className="pc-bottom-cta">

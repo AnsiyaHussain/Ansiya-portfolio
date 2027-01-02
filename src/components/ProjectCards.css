@@ -494,15 +494,20 @@
     padding-inline: 16px;
   }
   .pc-bottom-cta {
-    margin-top: 22px;
+    margin-top: 26px;
     padding-inline: 16px;
   }
   .pc-deck,
-  .pc-deck.is-flow {
+  .pc-deck.is-flow,
+  .pc-deck.is-mobile-stacked {
     width: 100%;
     max-width: 100%;
     gap: 16px;
-    padding-bottom: 4px;
+    padding-bottom: 12px;
+  }
+  .pc-deck.is-mobile-stacked {
+    gap: 0;
+    padding-bottom: 20px;
   }
   .pc-slot,
   .pc-slot.is-mobile {
@@ -512,6 +517,13 @@
     margin: 0 auto;
     padding: 0;
   }
+  .pc-slot.is-mobile-sticky {
+    position: sticky;
+    margin-bottom: 52px;
+  }
+  .pc-slot.is-mobile-sticky:last-child {
+    margin-bottom: 0;
+  }
   .pc-stack-card,
   .pc-stack-card.is-reversed,
   .pc-stack-card.is-mobile-card {
@@ -520,8 +532,15 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 14px;
     gap: 11px;
-    border-radius: 15px;
-    box-shadow: 0 10px 22px var(--shadow-card);
+    border-radius: 16px;
+    box-shadow: 0 14px 28px var(--shadow-card);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pc-stack-card.is-mobile-card:active {
+    border-color: var(--accent-fill);
+  }
+  .pc-stack-card.is-mobile-card:active .pc-stack-frame img {
+    transform: scale(1.03);
   }
   .pc-stack-card.is-reversed .pc-stack-media {
     order: 1;
@@ -537,7 +556,7 @@
     width: 100%;
     aspect-ratio: auto;
     height: 156px;
-    border-radius: 11px;
+    border-radius: 12px;
   }
   .pc-fallback span {
     font-size: 2.8rem;

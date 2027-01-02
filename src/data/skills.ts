@@ -16,6 +16,7 @@ export type SkillIconKey =
   | 'flask'
   | 'rest'
   | 'jwt'
+  | 'apiintegration'
   | 'react'
   | 'vite'
   | 'responsive'
@@ -23,6 +24,7 @@ export type SkillIconKey =
   | 'mongodb'
   | 'sqlite'
   | 'sql'
+  | 'nosql'
   | 'dbdesign'
   | 'rag'
   | 'semantic'
@@ -31,102 +33,105 @@ export type SkillIconKey =
   | 'gemini'
   | 'git'
   | 'github'
+  | 'docker'
   | 'postman'
   | 'vscode'
   | 'gunicorn'
+  | 'render'
   | 'aws'
   | 'cloud'
   | 'deploy'
 
+export interface SkillItem {
+  name: string
+  icon: SkillIconKey
+  subtitle?: string
+  featured?: boolean
+}
+
 export interface SkillCategory {
   id: string
+  number: string
   title: string
   description: string
   isLearning?: boolean
-  items: { name: string; icon: SkillIconKey }[]
+  items: SkillItem[]
 }
 
 export const skillCategories: SkillCategory[] = [
   {
-    id: 'languages',
-    title: 'Programming Languages',
-    description: 'Core languages used across backend logic, frontend interactivity, and markup.',
-    items: [
-      { name: 'Python', icon: 'python' },
-      { name: 'JavaScript', icon: 'javascript' },
-      { name: 'TypeScript', icon: 'typescript' },
-      { name: 'HTML5', icon: 'html' },
-      { name: 'CSS3', icon: 'css' },
-    ],
-  },
-  {
     id: 'backend',
+    number: '01',
     title: 'Backend Development',
-    description: 'Server-side frameworks, structured APIs, and authenticated application workflows.',
+    description: 'Primary engineering focus — designing structured server-side architectures, relational models, and maintainable Python applications.',
     items: [
-      { name: 'Django', icon: 'django' },
+      { name: 'Python', icon: 'python', subtitle: 'Core backend language', featured: true },
+      { name: 'Django', icon: 'django', subtitle: 'Full-stack web framework', featured: true },
       { name: 'Django REST Framework', icon: 'drf' },
       { name: 'Flask', icon: 'flask' },
-      { name: 'REST APIs', icon: 'rest' },
-      { name: 'JWT Authentication', icon: 'jwt' },
     ],
   },
   {
     id: 'frontend',
+    number: '02',
     title: 'Frontend Development',
-    description: 'Component-driven interfaces focused on clarity, responsiveness, and usability.',
+    description: 'Building responsive, accessible interfaces connected cleanly to backend APIs.',
     items: [
-      { name: 'React', icon: 'react' },
-      { name: 'TypeScript', icon: 'typescript' },
+      { name: 'React', icon: 'react', subtitle: 'UI architecture', featured: true },
+      { name: 'TypeScript', icon: 'typescript', subtitle: 'Typed interfaces', featured: true },
       { name: 'JavaScript', icon: 'javascript' },
+      { name: 'HTML5', icon: 'html' },
+      { name: 'CSS3', icon: 'css' },
       { name: 'Vite', icon: 'vite' },
-      { name: 'Responsive UI Development', icon: 'responsive' },
     ],
   },
   {
     id: 'databases',
-    title: 'Databases',
-    description: 'Relational and document data storage with structured schema design.',
+    number: '03',
+    title: 'Database & Data',
+    description: 'Relational and document databases with structured schema design and querying.',
     items: [
       { name: 'PostgreSQL', icon: 'postgresql' },
-      { name: 'MongoDB', icon: 'mongodb' },
       { name: 'SQLite', icon: 'sqlite' },
+      { name: 'MongoDB', icon: 'mongodb' },
       { name: 'SQL', icon: 'sql' },
-      { name: 'Database Design', icon: 'dbdesign' },
     ],
   },
   {
-    id: 'ai',
-    title: 'AI & Emerging Technologies',
-    description: 'Applied exploration in document search, retrieval pipelines, and LLM integration.',
+    id: 'apis',
+    number: '04',
+    title: 'APIs & Authentication',
+    description: 'Connecting frontends, external services, and protected user workflows.',
     items: [
-      { name: 'Retrieval-Augmented Generation (RAG)', icon: 'rag' },
-      { name: 'Semantic Search', icon: 'semantic' },
-      { name: 'Vector Search', icon: 'vector' },
-      { name: 'Document Intelligence', icon: 'docintel' },
-      { name: 'Gemini API', icon: 'gemini' },
+      { name: 'REST APIs', icon: 'rest' },
+      { name: 'JWT Authentication', icon: 'jwt' },
+      { name: 'API Integration', icon: 'apiintegration' },
     ],
   },
   {
     id: 'tools',
-    title: 'Tools & Platforms',
-    description: 'Version control, API testing, local development, and WSGI server tooling.',
+    number: '05',
+    title: 'Development Tools',
+    description: 'Daily workflow tools for version control, containerisation, API testing, and hosting.',
     items: [
       { name: 'Git', icon: 'git' },
       { name: 'GitHub', icon: 'github' },
-      { name: 'Postman', icon: 'postman' },
+      { name: 'Docker', icon: 'docker' },
       { name: 'VS Code', icon: 'vscode' },
+      { name: 'Postman', icon: 'postman' },
       { name: 'Gunicorn', icon: 'gunicorn' },
+      { name: 'Render', icon: 'render' },
     ],
   },
   {
-    id: 'learning',
-    title: 'Currently Learning',
-    description: 'Ongoing study areas — actively explored, not yet professional experience or certification.',
+    id: 'cloud',
+    number: '06',
+    title: 'Cloud & Learning',
+    description: 'Currently studying AWS concepts to strengthen deployment and hosting skills — not professional AWS experience.',
     isLearning: true,
     items: [
-      { name: 'AWS Cloud Fundamentals', icon: 'aws' },
-      { name: 'Cloud Infrastructure', icon: 'cloud' },
+      { name: 'AWS Fundamentals', icon: 'aws' },
+      { name: 'Cloud Infrastructure Concepts', icon: 'cloud' },
       { name: 'Application Deployment', icon: 'deploy' },
     ],
   },
