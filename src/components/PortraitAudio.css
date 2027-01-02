@@ -190,16 +190,23 @@
   transform: translateY(-50%) translateX(0);
 }
 
-/* Mobile placement — stays clear of the bottom-left hero caption/buttons */
+/* Mobile placement — anchored near the top-right of the portrait so it never
+   overlaps the bottom-left "Hi, I'm Ansiya" caption box at any phone width */
 @media (max-width: 760px) {
   .pa-control-wrap {
-    right: 14px;
-    bottom: 146px;
+    top: 12px;
+    right: 12px;
+    bottom: auto;
   }
 
   .pa-btn {
     width: 38px;
     height: 38px;
+  }
+
+  .pa-eq {
+    height: 16px;
+    padding: 0 7px;
   }
 
   .pa-tooltip {
